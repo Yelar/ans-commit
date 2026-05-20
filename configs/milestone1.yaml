@@ -1,0 +1,69 @@
+model:
+  name: "Qwen/Qwen3-4B"
+  fallback_name: "Qwen/Qwen2.5-3B-Instruct"
+  device: "auto"
+  dtype: "auto"
+  trust_remote_code: true
+
+data:
+  dataset_name: "cais/mmlu"
+  subjects:
+    - "abstract_algebra"
+    - "formal_logic"
+    - "college_mathematics"
+    - "high_school_mathematics"
+    - "conceptual_physics"
+    - "machine_learning"
+  split_preference:
+    - "validation"
+    - "test"
+    - "dev"
+  max_examples_per_subject: 20
+  seed: 0
+  output_path: "data/processed/milestone1_mmlu.jsonl"
+
+generation:
+  max_examples: 50
+  max_new_tokens: 1024
+  do_sample: false
+  temperature: 0.0
+  output_dir: "outputs/runs/milestone1"
+
+activations:
+  selected_layers:
+    - 0
+    - 6
+    - 12
+    - 18
+    - 24
+    - 30
+    - 36
+  positions:
+    - "prompt_last"
+    - "gen_first"
+    - "reasoning_25pct"
+    - "reasoning_50pct"
+    - "reasoning_75pct"
+    - "pre_final_answer"
+    - "answer_letter"
+    - "gen_last"
+
+probe:
+  target: "model_final_answer"
+  fallback_target: "correct_label"
+  test_size: 0.25
+  seed: 0
+
+probe_grid:
+  targets:
+    - "model_final_answer"
+    - "correct_label"
+  min_examples: 20
+  output_csv: "outputs/runs/milestone1/probe_grid_results.csv"
+  output_json: "outputs/runs/milestone1/probe_grid_results.json"
+
+figures:
+  probe_heatmap_png: "figures/probe_heatmap_model_final_answer.png"
+  probe_heatmap_pdf: "figures/probe_heatmap_model_final_answer.pdf"
+  probe_heatmap_correct_label_png: "figures/probe_heatmap_correct_label.png"
+  probe_heatmap_correct_label_pdf: "figures/probe_heatmap_correct_label.pdf"

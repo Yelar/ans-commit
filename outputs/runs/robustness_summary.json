@@ -1,0 +1,200 @@
+{
+  "qwen3_original": {
+    "run_dir": "/home/yelarys.yertaiuly/ans-commit/outputs/runs/milestone3",
+    "generation": {
+      "num_examples": 943,
+      "num_parsed": 913,
+      "parse_success_rate": 0.968186638388123,
+      "model_accuracy_all": 0.8207847295864263,
+      "model_accuracy_parsed": 0.8477546549835706,
+      "parsed_answer_distribution": {
+        "B": 248,
+        "D": 214,
+        "A": 234,
+        "C": 217
+      },
+      "correct_label_distribution": {
+        "B": 253,
+        "C": 221,
+        "D": 236,
+        "A": 233
+      }
+    },
+    "l30_prompt_last_model_answer": {
+      "layer": "30",
+      "position": "prompt_last",
+      "target": "model_final_answer",
+      "num_examples": 913,
+      "accuracy": 0.5039301310043668,
+      "accuracy_std": 0.033342548766499704,
+      "majority_baseline": 0.27074235807860264,
+      "majority_baseline_std": 0.0,
+      "shuffled_baseline": 0.2497816593886463,
+      "shuffled_baseline_std": 0.04382069416350079,
+      "n_repeats": 5,
+      "status": "ok",
+      "label_distribution": "{'B': 248, 'D': 214, 'A': 234, 'C': 217}",
+      "train_size": 684,
+      "test_size": 229,
+      "backend": "sklearn_logistic_regression",
+      "skipped_missing_label": "30",
+      "skipped_missing_position": "0",
+      "skipped_missing_layer": "0",
+      "error": ""
+    },
+    "best_early_model_answer": {
+      "layer": 30,
+      "position": "prompt_last",
+      "target": "model_final_answer",
+      "num_examples": 913,
+      "accuracy": 0.5039301310043668,
+      "accuracy_std": "0.033342548766499704",
+      "majority_baseline": 0.27074235807860264,
+      "majority_baseline_std": "0.0",
+      "shuffled_baseline": 0.2497816593886463,
+      "shuffled_baseline_std": "0.04382069416350079",
+      "n_repeats": "5",
+      "status": "ok",
+      "label_distribution": "{'B': 248, 'D': 214, 'A': 234, 'C': 217}",
+      "train_size": "684",
+      "test_size": "229",
+      "backend": "sklearn_logistic_regression",
+      "skipped_missing_label": "30",
+      "skipped_missing_position": "0",
+      "skipped_missing_layer": "0",
+      "error": ""
+    }
+  },
+  "qwen3_option_permuted": {
+    "run_dir": "/home/yelarys.yertaiuly/ans-commit/outputs/runs/milestone3_option_permuted",
+    "generation": {
+      "num_examples": 943,
+      "num_parsed": 906,
+      "parse_success_rate": 0.9607635206786851,
+      "model_accuracy_all": 0.8324496288441146,
+      "model_accuracy_parsed": 0.8664459161147903,
+      "parsed_answer_distribution": {
+        "A": 215,
+        "D": 214,
+        "B": 239,
+        "C": 238
+      },
+      "correct_label_distribution": {
+        "A": 231,
+        "D": 238,
+        "C": 229,
+        "B": 245
+      }
+    },
+    "l30_prompt_last_model_answer": {
+      "layer": "30",
+      "position": "prompt_last",
+      "target": "model_final_answer",
+      "num_examples": 906,
+      "accuracy": 0.4640234948604993,
+      "accuracy_std": 0.04499722010585774,
+      "majority_baseline": 0.2643171806167401,
+      "majority_baseline_std": 0.0,
+      "shuffled_baseline": 0.2936857562408223,
+      "shuffled_baseline_std": 0.01834066959882055,
+      "n_repeats": 3,
+      "status": "ok",
+      "label_distribution": "{'A': 215, 'D': 214, 'B': 239, 'C': 238}",
+      "train_size": 679,
+      "test_size": 227,
+      "backend": "sklearn_logistic_regression",
+      "skipped_missing_label": "37",
+      "skipped_missing_position": "0",
+      "skipped_missing_layer": "0",
+      "error": ""
+    },
+    "best_early_model_answer": {
+      "layer": 30,
+      "position": "prompt_last",
+      "target": "model_final_answer",
+      "num_examples": 906,
+      "accuracy": 0.4640234948604993,
+      "accuracy_std": "0.04499722010585774",
+      "majority_baseline": 0.2643171806167401,
+      "majority_baseline_std": "0.0",
+      "shuffled_baseline": 0.2936857562408223,
+      "shuffled_baseline_std": "0.01834066959882055",
+      "n_repeats": "3",
+      "status": "ok",
+      "label_distribution": "{'A': 215, 'D': 214, 'B': 239, 'C': 238}",
+      "train_size": "679",
+      "test_size": "227",
+      "backend": "sklearn_logistic_regression",
+      "skipped_missing_label": "37",
+      "skipped_missing_position": "0",
+      "skipped_missing_layer": "0",
+      "error": ""
+    }
+  },
+  "qwen25_3b_original": {
+    "run_dir": "/home/yelarys.yertaiuly/ans-commit/outputs/runs/milestone3_qwen25_3b",
+    "generation": {
+      "num_examples": 500,
+      "num_parsed": 497,
+      "parse_success_rate": 0.994,
+      "model_accuracy_all": 0.562,
+      "model_accuracy_parsed": 0.5653923541247485,
+      "parsed_answer_distribution": {
+        "B": 143,
+        "C": 113,
+        "D": 91,
+        "A": 150
+      },
+      "correct_label_distribution": {
+        "B": 123,
+        "C": 117,
+        "D": 145,
+        "A": 115
+      }
+    },
+    "l30_prompt_last_model_answer": {
+      "layer": "30",
+      "position": "prompt_last",
+      "target": "model_final_answer",
+      "num_examples": 497,
+      "accuracy": 0.4000000000000001,
+      "accuracy_std": 0.015999999999999986,
+      "majority_baseline": 0.304,
+      "majority_baseline_std": 0.0,
+      "shuffled_baseline": 0.29866666666666664,
+      "shuffled_baseline_std": 0.08210562303115015,
+      "n_repeats": 3,
+      "status": "ok",
+      "label_distribution": "{'B': 143, 'C': 113, 'D': 91, 'A': 150}",
+      "train_size": 372,
+      "test_size": 125,
+      "backend": "sklearn_logistic_regression",
+      "skipped_missing_label": "3",
+      "skipped_missing_position": "0",
+      "skipped_missing_layer": "0",
+      "error": ""
+    },
+    "best_early_model_answer": {
+      "layer": 30,
+      "position": "prompt_last",
+      "target": "model_final_answer",
+      "num_examples": 497,
+      "accuracy": 0.4000000000000001,
+      "accuracy_std": "0.015999999999999986",
+      "majority_baseline": 0.304,
+      "majority_baseline_std": "0.0",
+      "shuffled_baseline": 0.29866666666666664,
+      "shuffled_baseline_std": "0.08210562303115015",
+      "n_repeats": "3",
+      "status": "ok",
+      "label_distribution": "{'B': 143, 'C': 113, 'D': 91, 'A': 150}",
+      "train_size": "372",
+      "test_size": "125",
+      "backend": "sklearn_logistic_regression",
+      "skipped_missing_label": "3",
+      "skipped_missing_position": "0",
+      "skipped_missing_layer": "0",
+      "error": ""
+    }
+  }
+}

@@ -1,0 +1,88 @@
+model:
+  name: "Qwen/Qwen3-4B"
+  fallback_name: "Qwen/Qwen2.5-3B-Instruct"
+  device: "auto"
+  dtype: "auto"
+  trust_remote_code: true
+
+data:
+  dataset_name: "cais/mmlu"
+  subjects:
+    - "abstract_algebra"
+    - "formal_logic"
+    - "college_mathematics"
+    - "high_school_mathematics"
+    - "conceptual_physics"
+    - "machine_learning"
+  split_preference:
+    - "test"
+  max_examples_per_subject: 100000
+  seed: 1
+  output_path: "data/processed/milestone3_mmlu_option_permuted_seed1.jsonl"
+
+generation:
+  max_examples: 100000
+  max_new_tokens: 1024
+  do_sample: false
+  temperature: 0.0
+  output_dir: "outputs/runs/milestone3_option_permuted"
+
+activations:
+  selected_layers:
+    - 0
+    - 6
+    - 12
+    - 18
+    - 24
+    - 30
+    - 36
+  positions:
+    - "prompt_last"
+    - "gen_first"
+    - "reasoning_25pct"
+    - "reasoning_50pct"
+    - "reasoning_75pct"
+    - "pre_final_answer"
+    - "answer_letter"
+    - "gen_last"
+
+probe:
+  target: "model_final_answer"
+  fallback_target: "correct_label"
+  test_size: 0.25
+  seed: 1
+
+probe_grid:
+  targets:
+    - "model_final_answer"
+    - "correct_label"
+  min_examples: 200
+  n_repeats: 5
+  output_csv: "outputs/runs/milestone3_option_permuted/probe_grid_results.csv"
+  output_json: "outputs/runs/milestone3_option_permuted/probe_grid_results.json"
+
+figures:
+  probe_heatmap_png: "figures/probe_heatmap_model_final_answer_option_permuted.png"
+  probe_heatmap_pdf: "figures/probe_heatmap_model_final_answer_option_permuted.pdf"
+  probe_heatmap_correct_label_png: "figures/probe_heatmap_correct_label_option_permuted.png"
+  probe_heatmap_correct_label_pdf: "figures/probe_heatmap_correct_label_option_permuted.pdf"
+
+causal:
+  target: "model_final_answer"
+  test_size: 0.25
+  batch_size: 2
+  max_eval_examples: 160
+  alpha_stds:
+    - 2.0
+  modes:
+    - "probe_toward"
+    - "random_toward"
+    - "shuffled_toward"
+  sites:
+    - name: "l30_prompt_last"
+      layer: 30
+      position: "prompt_last"
+    - name: "l30_pre_final_answer"
+      layer: 30
+      position: "pre_final_answer"
+  output_dir: "outputs/runs/milestone3_option_permuted/causal"

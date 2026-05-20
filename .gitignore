@@ -1,0 +1,25 @@
+.venv/
+.cache/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Local/generated datasets and experiment outputs. Recreate with scripts.
+data/processed/**
+!data/processed/.gitkeep
+outputs/runs/**
+!outputs/runs/.gitkeep
+!outputs/runs/robustness_summary.json
+
+# Activation tensors and local model artifacts can be large.
+*.pt
+*.safetensors
+
+# LaTeX build products.
+paper/*.aux
+paper/*.log
+paper/*.out
+paper/*.toc
+paper/*.synctex.gz

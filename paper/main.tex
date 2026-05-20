@@ -1,0 +1,91 @@
+\documentclass[10pt]{article}
+\usepackage[margin=0.75in]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{hyperref}
+\setlength{\textfloatsep}{8pt plus 2pt minus 2pt}
+\setlength{\floatsep}{6pt plus 2pt minus 2pt}
+\setlength{\intextsep}{8pt plus 2pt minus 2pt}
+
+\title{Decodable but Not Decisive?\\A Causal Stress Test of Early Answer Representations During Chain-of-Thought Reasoning}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section{Introduction}
+
+We study whether linearly decodable answer information appears in hidden states before a language model writes its explicit final answer during chain-of-thought reasoning. The central question is whether these answer-bearing hidden states are behaviorally relevant under intervention or merely correlated with the later output.
+
+\section{Setup}
+
+We evaluate causal language models on selected reasoning-heavy subjects from \texttt{cais/mmlu}. The fixed prompt asks the model to ``think step by step,'' shows the question and A-D choices, and requires the final line \texttt{Final answer: <letter>}. Generation is greedy with \texttt{max\_new\_tokens=1024}. We cache hidden states with a second teacher-forced forward pass over prompt plus completion. Hidden-state index 0 denotes the embedding state; later indices denote transformer block outputs.
+
+\begin{table}[h]
+\centering
+\caption{Dataset, model, and control summary for the current run.}
+\begin{tabular}{lp{0.66\linewidth}}
+\toprule
+Item & Value \\
+\midrule
+Dataset & \texttt{cais/mmlu} \\
+Subjects & abstract algebra, formal logic, college mathematics, high school mathematics, conceptual physics, machine learning \\
+Main run & Qwen3-4B: 943 generated, 913 parsed, 84.8\% parsed accuracy \\
+Option-permutation control & Qwen3-4B on the same 943 examples with answer options permuted: 906 parsed, 86.6\% parsed accuracy \\
+Second model ablation & Qwen2.5-3B-Instruct on 500 examples: 497 parsed, 56.5\% parsed accuracy \\
+Probe controls & majority baseline, shuffled-label probe, correct-label vs model-answer targets \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Probes are one-vs-rest logistic regressions with \texttt{liblinear}, $L_2$ regularization, and a stratified 75/25 train/test split. For the main Qwen3 run this gives 684 train and 229 test examples after parsing. The main heatmap averages five split seeds; the robustness ablations average three. Shuffled-label controls permute only training labels and are evaluated against true held-out labels.
+
+\section{Probing Early Answer Decodability}
+
+We train linear probes from selected hidden-state layers and positions to answer labels. We compare probes targeting the model's parsed final answer against probes targeting the MMLU correct label.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.82\linewidth]{../figures/method_diagram_milestone3.png}
+\caption{Method overview: generation, hidden-state caching, probe training, and causal stress tests.}
+\end{figure}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.82\linewidth]{../figures/probe_heatmap_model_final_answer_milestone3.pdf}
+\caption{Layer by position probe accuracy for the model-final-answer target. The strongest early cells occur at the prompt-to-reasoning boundary rather than increasing monotonically across explicit reasoning tokens.}
+\end{figure}
+
+The final answer is linearly decodable before explicit answer emission. For example, a probe at layer 30 and \texttt{prompt\_last} predicts the model's parsed final answer with 50.4\% accuracy, compared with a 27.1\% majority baseline and a 25.0\% shuffled-label baseline. However, decodability does not increase monotonically across fractional reasoning positions. At layer 30, model-answer probe accuracy is 24.6\%, 28.7\%, and 24.7\% at \texttt{reasoning\_25pct}, \texttt{reasoning\_50pct}, and \texttt{reasoning\_75pct}. We therefore treat \texttt{prompt\_last} as a prompt-conditioned answer-evidence or response-plan signal, not as evidence that explicit reasoning has already determined the answer.
+
+Two robustness checks reduce but do not remove this prompt-boundary signal. First, we deterministically permute the four answer options within each MMLU example and update the correct label accordingly. This controls for fixed answer-letter and option-order artifacts while preserving the question and choice texts. On the permuted run, the layer-30 \texttt{prompt\_last} model-answer probe reaches 46.4\% accuracy versus 26.4\% majority and 29.4\% shuffled-label baselines. Second, on Qwen2.5-3B-Instruct, the same cell reaches 40.0\% accuracy versus 30.4\% majority and 29.9\% shuffled-label baselines. Thus, the early signal is weaker under ablation but is not unique to one model or the original option ordering.
+
+\section{Causal Stress Tests}
+
+We test whether candidate answer-bearing hidden states are behaviorally relevant under intervention. The first intervention adds or subtracts directions derived from linear probe class weights and measures answer-option logit margin changes under teacher forcing. Directions are fit on the 684-example train split and evaluated on 229 held-out examples; random and shuffled-label probe directions are controls. The metric is the change in answer-option logit margin at the final answer letter.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.82\linewidth]{../figures/causal_delta_margin_milestone3_alpha2.pdf}
+\caption{Probe-direction interventions on held-out examples. Early sites show near-zero effects on answer-option logit margins, while the \texttt{pre\_final\_answer} positive control is strongly behaviorally relevant. Error bars show 95\% intervals from standard errors.}
+\end{figure}
+
+Despite early decodability, probe-direction interventions at early sites have negligible effects on answer logits. At intervention strength $2.0$ projection standard deviations, \texttt{l30\_prompt\_last} changes the model-answer margin by $-0.008 \pm 0.019$, \texttt{l24\_gen\_first} by $-0.007 \pm 0.021$, and \texttt{l30\_reasoning\_50pct} by $-0.008 \pm 0.018$. In contrast, the positive control at \texttt{l30\_pre\_final\_answer} changes the margin by $+2.053 \pm 0.148$ when steering toward the model's answer and $-10.791 \pm 0.690$ when steering away. Stronger early interventions up to $10.0$ projection standard deviations remain near zero.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.82\linewidth]{../figures/activation_patching_delta_source_margin_milestone3.pdf}
+\caption{Activation patching robustness check. Patching full vectors or probe subspaces at early sites does not flip held-out target answers toward different-label sources. Patching \texttt{pre\_final\_answer} transfers source answer information strongly.}
+\end{figure}
+
+Activation patching gives the same qualitative result. We patch held-out target examples using one train-split source per answer label, producing 687 different-label pairs per site. Different-label full-vector patches at \texttt{l30\_prompt\_last} shift the source-answer margin by only $0.121 \pm 0.039$ and never flip the answer to the source label. Probe-subspace patches at the same site shift the source-answer margin by $0.007 \pm 0.011$. At \texttt{l30\_pre\_final\_answer}, full-vector different-label patches shift the source-answer margin by $32.673 \pm 0.490$ and flip 99.1\% of cases to the source answer; probe-subspace patches shift by $26.386 \pm 0.573$ and flip 90.2\%.
+
+A regenerated-output check at \texttt{l30\_prompt\_last} is consistent with the teacher-forced results: for 40 patched targets per mode, parse success is 77.5\%; among parsed completions, both full-vector and probe-subspace patches never flip to the source label and always retain the target label.
+
+\section{Limitations}
+
+Linear decodability alone does not establish that a hidden representation is used by the model. The option-permutation control reduces concern about fixed label priors, but it does not rule out other prompt-conditioned or dataset-level artifacts. Parsed final answers can be sensitive to prompt format and generation length. The second-model ablation is smaller than the main run and should be treated as a robustness check rather than a full replication.
+
+\end{document}
